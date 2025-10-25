@@ -1,9 +1,19 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Dict, Any
 import re
 
 app = FastAPI(title="MIME Type Detector API")
+
+# Add CORS middleware to handle preflight requests
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Allows all origins
+    allow_credentials=True,
+    allow_methods=["*"],  # Allows all methods including OPTIONS
+    allow_headers=["*"],  # Allows all headers
+)
 
 class AttachmentRequest(BaseModel):
     attachments: Dict[str, Any]
@@ -69,6 +79,11 @@ async def root():
 @app.get("/health")
 async def health_check():
     return {"status": "healthy"}
+
+# Add OPTIONS handler for /file endpoint to handle preflight requests
+@app.options("/file")
+async def options_file():
+    return {"message": "OK"}
 
 if __name__ == "__main__":
     import uvicorn
